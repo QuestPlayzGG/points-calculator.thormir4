@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Points Calculator</title>
+<meta name="claude:search" content="A points calculator with two tabs, By payment and By points. Type a payment in pesos to see how many points it buys, or type points to see the price. Regular prices only, 75 points per $8.50, with a pack price list and an editable USD to PHP rate. Green card style.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&family=DM+Serif+Display&display=swap">
+<style>
+:root{--bg:#e4ede4;--card:#fff;--field:#f4faf5;--ink:#12301f;--muted:#4f6a59;--accent:#0f6b3a;--line:#d6e2d8;--warn:#b5481c;--btn:#12301f;--btntext:#fff;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0d1912;--card:#15261c;--field:#0f1d15;--ink:#e6f2ea;--muted:#9ab3a2;--accent:#4fcf8a;--line:#27402f;--warn:#ff9b6a;--btn:#e6f2ea;--btntext:#0d1912}}
+:root[data-theme="dark"]{--bg:#0d1912;--card:#15261c;--field:#0f1d15;--ink:#e6f2ea;--muted:#9ab3a2;--accent:#4fcf8a;--line:#27402f;--warn:#ff9b6a;--btn:#e6f2ea;--btntext:#0d1912}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"DM Sans",system-ui,-apple-system,"Segoe UI",sans-serif;line-height:1.4}
+.wrap{max-width:560px;margin:0 auto;padding:22px 14px 48px}
+h1{font-family:"DM Serif Display",Georgia,serif;font-weight:400;font-size:2.1rem;margin:0}
+.sub{color:var(--muted);margin:2px 0 16px}
+.tabs{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:14px}
+.tab{font:inherit;font-weight:700;padding:13px;border-radius:12px;border:1.5px solid var(--ink);background:transparent;color:var(--ink);cursor:pointer}
+.tab[aria-pressed="true"]{background:var(--btn);color:var(--btntext)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px;margin-bottom:14px}
+.lbl{font-weight:700;font-size:.88rem;margin-bottom:10px}
+.field{display:flex;align-items:center;gap:10px;background:var(--field);border:1.5px solid var(--ink);border-radius:12px;padding:6px 14px}
+.field span{font-size:1.5rem;font-weight:700}
+.field input{flex:1;min-width:0;border:0;background:transparent;color:var(--ink);font:inherit;font-size:1.7rem;font-weight:700;padding:8px 0;outline:none}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.chip{font:inherit;font-size:.85rem;padding:7px 12px;border-radius:9px;border:1px solid var(--line);background:var(--field);color:var(--ink);cursor:pointer}
+.chip:hover{border-color:var(--accent)}
+.big{font-family:"DM Serif Display",Georgia,serif;font-size:4.2rem;line-height:1;color:var(--accent);margin:10px 0 4px}
+.unit{font-weight:700;font-size:.85rem;letter-spacing:.04em;color:var(--muted);margin-bottom:12px}
+.row{display:flex;justify-content:space-between;gap:12px;padding:11px 0;border-top:1px solid var(--line)}
+.row b{white-space:nowrap}
+.row.warn b{color:var(--warn)}
+.hint{font-weight:700}
+.note{color:var(--muted);font-size:.85rem;margin:10px 0 0}
+.th{display:flex;justify-content:space-between;font-size:.72rem;letter-spacing:.08em;color:var(--muted);padding-bottom:8px}
+.pk{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:10px 0;border-top:1px solid var(--line)}
+.pk .p{text-align:right}
+.pk small{display:block;color:var(--muted);font-size:.75rem}
+.rate{display:flex;align-items:center;gap:8px;font-size:.88rem;color:var(--muted)}
+.rate input{width:90px;padding:6px 8px;border-radius:8px;border:1px solid var(--line);background:var(--field);color:var(--ink);font:inherit}
+.head{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.theme{font:inherit;font-size:.85rem;font-weight:700;padding:8px 12px;border-radius:999px;border:1.5px solid var(--ink);background:transparent;color:var(--ink);cursor:pointer;white-space:nowrap}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="head"><h1>Points Calculator</h1><button class="theme" id="theme" type="button" aria-label="Switch light or dark mode"></button></div>
+  <p class="sub">Type the payment. See the points.</p>
+
+  <div class="tabs">
+    <button class="tab" id="tabPay" aria-pressed="true">By payment</button>
+    <button class="tab" id="tabPts" aria-pressed="false">By points</button>
+  </div>
+
+  <div class="card" id="inPay">
+    <div class="lbl">Customer’s payment</div>
+    <div class="field"><span>₱</span><input id="pay" type="number" min="0" step="any" inputmode="decimal" placeholder="0"></div>
+    <div class="chips" id="chipsPay"></div>
+  </div>
+
+  <div class="card" id="inPts" hidden>
+    <div class="lbl">Points wanted</div>
+    <div class="field"><span>★</span><input id="pts" type="number" min="0" step="1" inputmode="numeric" placeholder="0"></div>
+    <div class="chips" id="chipsPts"></div>
+  </div>
+
+  <div class="card" id="out"></div>
+
+  <div class="card">
+    <div class="th"><span>PACK</span><span>PRICE</span></div>
+    <div id="packs"></div>
+    <p class="note" id="foot"></p>
+  </div>
+
+  <div class="card">
+    <div class="rate">1 USD = ₱ <input id="rate" type="number" min="0" step="0.01" value="64.17"> <span>(edit to today’s rate)</span></div>
+  </div>
+</div>
+
+<script>
+var USD = 8.5, PTS = 75, COUNT = 12, mode = 'pay';
+var $ = function(id){return document.getElementById(id)};
+function rate(){var r = parseFloat($('rate').value);return isNaN(r)||r<0?0:r}
+function packPhp(){return USD*rate()}
+function php(n){var r = Math.round(n*100)/100;return '₱'+r.toLocaleString('en-PH',{minimumFractionDigits:(r%1===0?0:2),maximumFractionDigits:2})}
+function usd(n){return '$'+(Math.round(n*100)/100).toFixed(2)}
+function row(a,b,cls){return '<div class="row '+(cls||'')+'"><span>'+a+'</span><b>'+b+'</b></div>'}
+
+function chips(){
+  var pay = [550,1000,1500,2000,3000,5000], pts = [75,150,225,300,450,750], h = '';
+  pay.forEach(function(v){h += '<button class="chip" data-pay="'+v+'">₱'+v+'</button>'});
+  $('chipsPay').innerHTML = h; h = '';
+  pts.forEach(function(v){h += '<button class="chip" data-pts="'+v+'">'+v+'</button>'});
+  $('chipsPts').innerHTML = h;
+}
+
+function packs(){
+  var h = '', r = rate();
+  for(var i=1;i<=COUNT;i++){
+    h += '<div class="pk"><span>'+(PTS*i)+' points</span><span class="p"><b>'+php(USD*i*r)+'</b><small>'+usd(USD*i)+'</small></span></div>';
+  }
+  $('packs').innerHTML = h;
+  $('foot').textContent = 'Regular price: '+usd(USD)+' ('+php(packPhp())+') per '+PTS+' points. No promo discounts. Packs come in steps of '+PTS+'.';
+}
+
+function render(){
+  var out = $('out'), pp = packPhp();
+  if(pp<=0){out.innerHTML = '<div class="hint">Enter a valid exchange rate below.</div>';return}
+  if(mode==='pay'){
+    var v = parseFloat($('pay').value);
+    if(isNaN(v)||v<=0){out.innerHTML = '<div class="hint">Enter an amount above to begin.</div>';return}
+    var n = Math.floor(v/pp+1e-9);
+    var h = '<div class="lbl">They get</div><div class="big">'+(n*PTS)+'</div><div class="unit">POINTS</div>';
+    if(n===0){
+      h += row('Smallest pack ('+PTS+' points)',php(pp))+row('Short by','<span>'+php(pp-v)+'</span>','warn');
+    } else {
+      h += row(n+' × '+PTS+' points',php(n*pp))+row('Total paid for packs',php(n*pp))+row('Value in USD',usd(n*USD))+row('Change / leftover',php(Math.max(0,v-n*pp)),'warn');
+    }
+    out.innerHTML = h;
+  } else {
+    var p = parseFloat($('pts').value);
+    if(isNaN(p)||p<=0){out.innerHTML = '<div class="hint">Enter an amount above to begin.</div>';return}
+    var k = Math.ceil(p/PTS-1e-9);
+    var h2 = '<div class="lbl">They pay</div><div class="big">'+php(k*pp)+'</div><div class="unit">FOR '+(k*PTS)+' POINTS</div>';
+    h2 += row(k+' × '+PTS+' points',php(k*pp))+row('Price in USD',usd(k*USD));
+    if(k*PTS>p) h2 += row('Extra points (packs are '+PTS+' each)','+'+(k*PTS-p),'warn');
+    out.innerHTML = h2;
+  }
+}
+
+function setMode(m){
+  mode = m;
+  $('tabPay').setAttribute('aria-pressed', m==='pay');
+  $('tabPts').setAttribute('aria-pressed', m==='pts');
+  $('inPay').hidden = m!=='pay';
+  $('inPts').hidden = m!=='pts';
+  render();
+}
+
+$('tabPay').addEventListener('click',function(){setMode('pay')});
+$('tabPts').addEventListener('click',function(){setMode('pts')});
+$('pay').addEventListener('input',render);
+$('pts').addEventListener('input',render);
+$('rate').addEventListener('input',function(){packs();render()});
+$('chipsPay').addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;$('pay').value=b.getAttribute('data-pay');render()});
+$('chipsPts').addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;$('pts').value=b.getAttribute('data-pts');render()});
+function effTheme(){var t=document.documentElement.getAttribute('data-theme');if(t)return t;return window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'}
+function themeLabel(){$('theme').textContent = effTheme()==='dark' ? '☀️ Light mode' : '🌙 Dark mode'}
+try{var saved=localStorage.getItem('pc-theme');if(saved==='light'||saved==='dark')document.documentElement.setAttribute('data-theme',saved)}catch(e){}
+$('theme').addEventListener('click',function(){var next=effTheme()==='dark'?'light':'dark';document.documentElement.setAttribute('data-theme',next);try{localStorage.setItem('pc-theme',next)}catch(e){}themeLabel()});
+themeLabel();
+chips();packs();render();
+</script>
+</body>
+</html>
