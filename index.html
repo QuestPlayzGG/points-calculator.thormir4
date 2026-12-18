@@ -89,7 +89,7 @@ function usd(n){return '$'+(Math.round(n*100)/100).toFixed(2)}
 function row(a,b,cls){return '<div class="row '+(cls||'')+'"><span>'+a+'</span><b>'+b+'</b></div>'}
 
 function chips(){
-  var pay = [550,1000,1500,2000,3000,5000], pts = [75,150,225,300,450,750], h = '';
+  var pay = [550,1000,1500,2000,3000,5000], pts = [75,150,225,300,450,600,750,900,1200,1500], h = '';
   pay.forEach(function(v){h += '<button class="chip" data-pay="'+v+'">₱'+v+'</button>'});
   $('chipsPay').innerHTML = h; h = '';
   pts.forEach(function(v){h += '<button class="chip" data-pts="'+v+'">'+v+'</button>'});
